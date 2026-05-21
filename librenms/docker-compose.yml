@@ -1,0 +1,40 @@
+services:
+  db:
+    image: mariadb:10.11
+    container_name: librenms_db
+    environment:
+      MYSQL_ROOT_PASSWORD: librenms
+      MYSQL_DATABASE: librenms
+      MYSQL_USER: librenms
+      MYSQL_PASSWORD: librenms
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - librenms
+
+  librenms:
+    image: librenms/librenms:latest
+    container_name: librenms
+    hostname: librenms
+    ports:
+      - "8080:8000"
+    environment:
+      DB_HOST: db
+      DB_NAME: librenms
+      DB_USER: librenms
+      DB_PASSWORD: librenms
+      TZ: Asia/Karachi
+    volumes:
+      - librenms_data:/data
+    depends_on:
+      - db
+    networks:
+      - librenms
+
+volumes:
+  db_data:
+  librenms_data:
+
+networks:
+  librenms:
+    driver: bridge
